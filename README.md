@@ -88,6 +88,33 @@ With `sel_iterations > 0`, `kimono()` runs stability selection with the sparse g
 * **r_squared** - model performance
 * **mse** - model error
 
+## Method comparison
+
+All methods were benchmarked on simulated multi-omics data with a known network: 150 samples, 20 genes, 20 proteins and 2 phenotypes, a prior with 80% of the true relations plus as many false ones, and 10 replicates per scenario. Edges are ranked by absolute effect size (random forest: importance) and scored by the area under the precision-recall curve (AUPR; random ranking about 0.06). Details are in the [tutorial](https://christophogris.github.io/kimono/#method-comparison) and in [docs/benchmark](docs/benchmark).
+
+![Benchmark of the KiMONo methods](docs/benchmark/benchmark_comparison.png)
+
+| scenario | method | AUPR | precision | recall | runtime [s] |
+|---|---|---|---|---|---|
+| linear | SGL | **0.86** | 0.37 | 0.85 | 2.2 |
+| linear | SGL (stability) | 0.86 | 0.32 | 0.85 | 18.9 |
+| linear | RF | 0.82 | 0.17 | 0.85 | 3.5 |
+| nonlinear | RF | **0.80** | 0.16 | 0.84 | 3.8 |
+| nonlinear | SGL (stability) | 0.42 | 0.40 | 0.52 | 15.9 |
+| nonlinear | SGL | 0.38 | 0.47 | 0.42 | 2.0 |
+| 10% missing | ngMice + GALasso | **0.86** | 0.52 | 0.84 | 218.4 |
+| 10% missing | ngMice + SALasso | 0.86 | 0.44 | 0.85 | 70.9 |
+| 10% missing | kNN + SGL | 0.85 | 0.38 | 0.84 | 2.2 |
+| 10% missing | kNN + RF | 0.81 | 0.17 | 0.85 | 3.6 |
+| 10% missing | SGL (no imputation) | 0.17 | 0.35 | 0.07 | 1.2 |
+| 10% missing | RF (no imputation) | 0.14 | 0.05 | 0.08 | 2.0 |
+
+Precision and recall refer to the edges a method reports (random forest: all edges with positive importance). Recall stays below 100% because 20% of the true relations are missing from the prior. Runtimes are medians on one core and include the imputation.
+
+* **Linear relations:** the sparse group lasso (default) is best and fast.
+* **Nonlinear relations:** the random forest (`method = "rf"`) is clearly better; filter its importances (e.g. `value > 0.05`).
+* **Missing values:** always impute. `knn_imputation()` + SGL is a fast default; ngMice + GALasso reports the most precise edges but takes about 100 times longer.
+
 ## Development
 
 Run the tests with
