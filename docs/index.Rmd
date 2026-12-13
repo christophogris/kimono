@@ -340,6 +340,58 @@ stable_network[predictor != '(Intercept)' & sel_freq > 0,
 to_igraph(stable_network[sel_freq >= 0.8]) %>% plot_kimono(title = 'Edges selected in at least 80% of the runs')
 ```
 
+# Nonlinear models: random forest
+
+The sparse group lasso only finds linear relations. With `method = "rf"`, KiMONo trains a random forest ([ranger](https://cran.r-project.org/package=ranger)) for each node instead, which also captures nonlinear relations and interactions. This is similar to GENIE3, with the prior network choosing the predictors of each model.
+
+The output has the same columns, but a different meaning:
+
+  * **value** - permutation importance: how much the out-of-bag error of the model increases when the predictor is shuffled. It has no sign, and every predictor gets one (unimportant predictors are around 0 or slightly negative), so **filter by value** yourself.
+  * **r_squared** / **mse** - out-of-bag estimates, i.e. measured on samples the trees did not see (the sparse group lasso reports the fit on the training data).
+
+Parameters are passed with `model_params`, e.g. the number of trees.
+
+```{r, warning = FALSE, results = 'hide'}
+rf_network <- kimono(input_data, prior_network, method = "rf", core = 2, infer_missing_prior = TRUE,
+                     model_params = list(num_trees = 500))
+```
+
+On our (linear) example data, the predictors with the highest importance are the edges the sparse group lasso selected (`sgl_value`; NA = not selected). Unlike the lasso, a random forest does not choose between correlated predictors, so correlated stand-ins also get some importance (e.g. protein o for gene_B, via gene_D). Protein q has no relation in the data, and its out-of-bag r squared is below 0.
+
+```{r, warning = FALSE}
+rf_edges <- rf_network[predictor != '(Intercept)', .(target, predictor, importance = round(value, 3), oob_r_squared = round(r_squared, 2))]
+sgl_edges <- network[, .(target, predictor, sgl_value = round(value, 2))]
+merge(rf_edges, sgl_edges, by = c('target', 'predictor'), all.x = TRUE)[order(target, -importance)]
+```
+
+Keep the edges with a clear importance and plot them:
+
+```{r, warning = FALSE}
+rf_network[value > 0.05] %>% to_igraph() %>% plot_kimono(title = 'Random forest network (importance > 0.05)')
+```
+
+## Where random forests help
+
+A small example with a quadratic relation: `y` depends strongly on `a`, but there is only a weak linear correlation between them.
+
+```{r, warning = FALSE, results = 'hide'}
+set.seed(1)
+toy <- data.table(a = rnorm(200), b = rnorm(200))
+toy$y <- toy$a^2 + rnorm(200, sd = 0.3)
+toy_prior <- create_prior_network(data.frame(A = 'y', B = c('a', 'b'), layer_A = 'toy', layer_B = 'toy'))
+
+toy_sgl <- kimono(list(toy = toy), toy_prior, specific_layer = 'toy')
+toy_rf <- kimono(list(toy = toy), toy_prior, method = 'rf', specific_layer = 'toy')
+```
+
+```{r, warning = FALSE}
+cat('correlation of a and y: ', round(cor(toy$a, toy$y), 2), '\n')
+# sparse group lasso
+if (is.null(toy_sgl) || !any(toy_sgl$target == 'y')) cat('sparse group lasso: no model for y\n') else toy_sgl[target == 'y']
+# random forest
+toy_rf[target == 'y', .(target, predictor, importance = round(value, 3), oob_r_squared = round(r_squared, 2))]
+```
+
 # Handling missing data
 
 KiMONo handles missing data with a two-step approach: the data is imputed first and the models are then trained on the imputed data. Two imputation strategies are available:

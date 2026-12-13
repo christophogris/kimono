@@ -1,4 +1,6 @@
-kimono_methods <- c("sgl", "salasso", "galasso")
+kimono_methods <- c("sgl", "rf", "salasso", "galasso")
+# methods that drop samples with a missing target and features with missing values (no imputed data)
+complete_case_methods <- c("sgl", "rf")
 
 #' Infer a model for each node of the prior network
 #'
@@ -14,11 +16,13 @@ kimono_methods <- c("sgl", "salasso", "galasso")
 #' @param prior_missing layers without prior
 #' @param scdata if it is single cell data
 #' @param saveintermediate save the result to a tsv file
+#' @param model_params list of model parameters, see kimono()
 #' @return a network in form of an edge table, NULL if no model could be inferred
 #' @noRd
 infer_network <- function(input_data, prior_network, imputed_data = NULL, method = "sgl", ADW_calculation = FALSE,
                           min_features = 2, sel_iterations = 0, core = 1, specific_layer = NULL,
-                          prior_missing = character(0), scdata = FALSE, saveintermediate = FALSE) {
+                          prior_missing = character(0), scdata = FALSE, saveintermediate = FALSE,
+                          model_params = list()) {
 
   #get all features within the prior network
   node_names <- V(prior_network)$name
@@ -71,6 +75,7 @@ infer_network <- function(input_data, prior_network, imputed_data = NULL, method
   }
 
   worker_packages <- c('kimono', 'oem', 'data.table', 'dplyr', 'igraph')
+  if (method == 'rf') worker_packages <- c(worker_packages, 'ranger')
 
   result <- foreach(node_name = node_names, iteration = seq_along(node_names), .combine = 'rbind',
                     .packages = worker_packages, .options.snow = opts) %run% {
@@ -105,6 +110,8 @@ infer_network <- function(input_data, prior_network, imputed_data = NULL, method
           subnet <- galasso(var_list$y, var_list$x, all_imputed, ADW_calculation)
         } else if(method == 'salasso'){
           subnet <- salasso(var_list$y, var_list$x, all_imputed, ADW_calculation)
+        } else if(method == 'rf'){
+          subnet <- do.call(train_kimono_rf, c(list(var_list$y, var_list$x), model_params))
         } else {
           subnet <- train_kimono_sgl(var_list$y, var_list$x)
         }
@@ -126,12 +133,16 @@ infer_network <- function(input_data, prior_network, imputed_data = NULL, method
   result
 }
 
-#' Convert an inferred network to a prior edge list (non-zero, non-intercept edges)
+#' Convert an inferred network to a prior edge list (non-intercept edges with an effect)
+#' @param network kimono result
+#' @param method inference method; for "rf" (unsigned importances) only positive values count as effect
 #' @noRd
-edges_to_prior <- function(network){
+edges_to_prior <- function(network, method = "sgl"){
   if (is.null(network) || nrow(network) == 0)
     return(NULL)
-  keep <- network$predictor != '(Intercept)' & network[[3]] != 0 & !is.na(network[[3]])
+  value <- network[[3]]
+  has_effect <- if (method == "rf") value > 0 else value != 0
+  keep <- network$predictor != '(Intercept)' & has_effect & !is.na(value)
   data.table('A' = network$target[keep],
              'B' = network$predictor[keep],
              'layer_A' = network$target_layer[keep],
@@ -140,12 +151,16 @@ edges_to_prior <- function(network){
 
 #' Validate the kimono input
 #' @noRd
-check_kimono_input <- function(input_data, prior_network, imputed_data, method){
+check_kimono_input <- function(input_data, prior_network, imputed_data, method,
+                               sel_iterations = 0, model_params = list()){
   checkmate::assertList(input_data, min.len = 1, names = "unique")
   checkmate::assertClass(prior_network, "igraph")
   if (is.null(V(prior_network)$layer))
     stop("prior_network needs a vertex attribute 'layer'; create it with create_prior_network()")
   checkmate::assertChoice(method, kimono_methods)
+  checkmate::assertList(model_params, names = "unique")
+  if (sel_iterations != 0 && method != "sgl")
+    stop("stability selection (sel_iterations > 0) is only available for method = 'sgl'")
 
   n_samples <- vapply(input_data, nrow, integer(1))
   if (length(unique(n_samples)) != 1)
@@ -174,7 +189,9 @@ check_kimono_input <- function(input_data, prior_network, imputed_data, method){
 #' @param input_data named list of data.tables (samples x features). All layers need the same samples in the same row order.
 #' @param prior_network igraph with prior information, see \code{\link{create_prior_network}}
 #' @param imputed_data multiply imputed data, only for \code{method = "galasso"} or \code{"salasso"}, see \code{\link{ngMice}}
-#' @param method one of "sgl" (sparse group lasso, default), "salasso", "galasso"
+#' @param method one of "sgl" (sparse group lasso, default), "rf" (random forest), "salasso", "galasso".
+#'   For "rf", \code{value} is the permutation importance of the predictor (unsigned; every predictor is
+#'   reported, filter the result by value) and \code{r_squared} / \code{mse} are out-of-bag estimates.
 #' @param ADW_calculation calculate adaptive weights (galasso / salasso)
 #' @param min_features autoexclude models with less than min_features features (default 2)
 #' @param sel_iterations if != 0, run stability selection (sgl) with this many iterations
@@ -183,13 +200,15 @@ check_kimono_input <- function(input_data, prior_network, imputed_data, method){
 #' @param scdata if single cell data
 #' @param infer_missing_prior if kimono should infer the prior of layers without prior
 #' @param saveintermediate save each intermediate result as tsv in the working directory
+#' @param model_params named list of model parameters. For "rf": \code{num_trees} (default 500), \code{mtry}
+#'   (default: square root of the number of predictors), \code{min_node_size} (default 5) and \code{seed} (default 1234).
 #' @return a network in form of an edge table, NULL if no association could be inferred
 #' @export
 kimono <- function(input_data, prior_network, imputed_data = NULL, method = 'sgl', ADW_calculation = FALSE,
                    min_features = 2, sel_iterations = 0 , core = 1, specific_layer = NULL, scdata = FALSE,
-                   infer_missing_prior = FALSE, saveintermediate = FALSE){
+                   infer_missing_prior = FALSE, saveintermediate = FALSE, model_params = list()){
 
-  check_kimono_input(input_data, prior_network, imputed_data, method)
+  check_kimono_input(input_data, prior_network, imputed_data, method, sel_iterations, model_params)
   input_data <- lapply(input_data, as.data.table)
 
   time <- Sys.time()
@@ -214,7 +233,7 @@ kimono <- function(input_data, prior_network, imputed_data = NULL, method = 'sgl
                   ADW_calculation = ADW_calculation, min_features = min_features,
                   sel_iterations = sel_iterations, core = core, specific_layer = specific_layer,
                   prior_missing = layer_prior_missing, scdata = scdata,
-                  saveintermediate = saveintermediate)
+                  saveintermediate = saveintermediate, model_params = model_params)
   }
 
   cat('\n')
@@ -238,12 +257,12 @@ kimono <- function(input_data, prior_network, imputed_data = NULL, method = 'sgl
         cat('within layer\n')
         pairs <- data.table(t(utils::combn(features, 2)))
         prior_fully_connected <- create_prior_network(load_mapping(pairs, c(layer_of_interest, layer_of_interest)))
-        intra_map <- edges_to_prior(run_inference(prior_fully_connected, layer_of_interest))
+        intra_map <- edges_to_prior(run_inference(prior_fully_connected, layer_of_interest), method)
         cat('\n')
       }
 
       cat('overall layer\n')
-      inter_map <- edges_to_prior(result[result$predictor_layer %in% layer_of_interest, ])
+      inter_map <- edges_to_prior(result[result$predictor_layer %in% layer_of_interest, ], method)
 
       prior_map <- rbind(inter_map, intra_map)
       if (is.null(prior_map) || nrow(prior_map) == 0) {

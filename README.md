@@ -71,10 +71,11 @@ The prior mapping needs the columns `A`, `B`, `layer_A` and `layer_B`. Use `load
 | `method` | description | input |
 |---|---|---|
 | `sgl` (default) | sparse group lasso, features grouped by layer | complete data (samples / features with missing values are removed per model) |
+| `rf` | random forest (`ranger`), captures nonlinear relations and interactions; `value` is the permutation importance (unsigned, reported for every predictor, filter it yourself), `r_squared` / `mse` are out-of-bag estimates. Parameters via `model_params = list(num_trees = 500, mtry = NULL, min_node_size = 5, seed = 1234)` | complete data (samples / features with missing values are removed per model) |
 | `galasso` | grouped adaptive lasso over multiply imputed data | `imputed_data` from `ngMice()` |
 | `salasso` | stacked adaptive elastic net over multiply imputed data | `imputed_data` from `ngMice()` |
 
-`knn_imputation()` imputes missing values with k nearest neighbours; its output can be used with `sgl`.
+`knn_imputation()` imputes missing values with k nearest neighbours; its output can be used with `sgl` or `rf`.
 With `sel_iterations > 0`, `kimono()` runs stability selection with the sparse group lasso.
 
 ## Output

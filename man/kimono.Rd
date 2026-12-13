@@ -16,7 +16,8 @@ kimono(
   specific_layer = NULL,
   scdata = FALSE,
   infer_missing_prior = FALSE,
-  saveintermediate = FALSE
+  saveintermediate = FALSE,
+  model_params = list()
 )
 }
 \arguments{
@@ -26,7 +27,9 @@ kimono(
 
 \item{imputed_data}{multiply imputed data, only for \code{method = "galasso"} or \code{"salasso"}, see \code{\link{ngMice}}}
 
-\item{method}{one of "sgl" (sparse group lasso, default), "salasso", "galasso"}
+\item{method}{one of "sgl" (sparse group lasso, default), "rf" (random forest), "salasso", "galasso".
+For "rf", \code{value} is the permutation importance of the predictor (unsigned; every predictor is
+reported, filter the result by value) and \code{r_squared} / \code{mse} are out-of-bag estimates.}
 
 \item{ADW_calculation}{calculate adaptive weights (galasso / salasso)}
 
@@ -43,6 +46,9 @@ kimono(
 \item{infer_missing_prior}{if kimono should infer the prior of layers without prior}
 
 \item{saveintermediate}{save each intermediate result as tsv in the working directory}
+
+\item{model_params}{named list of model parameters. For "rf": \code{num_trees} (default 500), \code{mtry}
+(default: square root of the number of predictors), \code{min_node_size} (default 5) and \code{seed} (default 1234).}
 }
 \value{
 a network in form of an edge table, NULL if no association could be inferred

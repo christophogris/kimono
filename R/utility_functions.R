@@ -91,7 +91,7 @@ preprocess_data <- function(y, x, method){
   y <- scale(y)
   x <- scale(x)
 
-  if (method == 'sgl') {
+  if (method %in% complete_case_methods) {
     keep <- which(!is.na(y))
     x <- x[keep, , drop = FALSE]
     y <- y[keep, , drop = FALSE]
@@ -142,7 +142,7 @@ is_valid <- function( x, min_features, method ){
   if( ncol(x) < min_features )
     return(FALSE)
 
-  if(method == 'sgl'){
+  if(method %in% complete_case_methods){
     if( sum(is.na(colSums( as.matrix(x) ))) > ncol(x)-min_features)
       return(FALSE)
   }

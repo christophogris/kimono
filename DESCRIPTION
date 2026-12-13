@@ -8,7 +8,8 @@ Authors@R:
            email = "christoph.ogris@helmholtz-muenchen.de")
 Description: Infers a multi-level network from large heterogeneous paired omics
     data. One sparse group lasso model is trained per feature, using prior
-    knowledge to select its predictors. Data with missing values can be handled
+    knowledge to select its predictors; random forests can be used instead to
+    capture nonlinear relations. Data with missing values can be handled
     with kNN imputation or with network guided multiple imputation combined
     with grouped or stacked adaptive lasso.
 License: GPL-3
@@ -30,6 +31,7 @@ Imports:
     impute,
     mice,
     miselect,
+    ranger,
     snow,
     stats,
     utils

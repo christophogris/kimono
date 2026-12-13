@@ -61,6 +61,11 @@ test_that("preprocess_data removes missing values for sgl only", {
   expect_equal(colnames(sgl$y), "target")
   expect_equal(mean(scale(c(1, 3, 4, 5))), mean(sgl$y$target))
 
+  # random forests need complete data, like sgl
+  rf <- preprocess_data(y, x, "rf")
+  expect_equal(nrow(rf$y), 4)
+  expect_equal(colnames(rf$x), "a")
+
   # imputation based methods keep all samples and features (NAs are handled by the imputed data)
   galasso_input <- preprocess_data(y, x, "galasso")
   expect_equal(nrow(galasso_input$y), 5)
