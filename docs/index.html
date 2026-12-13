@@ -450,9 +450,9 @@ relation gene_C - gene_E and contains relations that are not in the data
 information.</p>
 <pre class="r"><code>prior_network &lt;- create_prior_network(rbind(gene_proteome, gene_gene)) ## prior network
 prior_network</code></pre>
-<pre><code>## IGRAPH 320f543 UN-- 10 11 -- 
+<pre><code>## IGRAPH 90d5979 UN-- 10 11 -- 
 ## + attr: name (v/c), id_name (v/c), layer (v/c), relation (e/c)
-## + edges from 320f543 (vertex names):
+## + edges from 90d5979 (vertex names):
 ##  [1] gene___gene_A--protein___m   gene___gene_B--protein___n  
 ##  [3] gene___gene_C--protein___n   gene___gene_D--protein___o  
 ##  [5] gene___gene_E--protein___p   gene___gene_A--protein___q  
@@ -956,6 +956,113 @@ href="https://arxiv.org/pdf/2003.07398.pdf">Du et. al, 2020</a> ).</p>
 <script type="application/json" data-for="htmlwidget-f210b757385fb8366c7a">{"x":{"filter":"none","vertical":false,"data":[["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52"],["gene_A","gene_A","gene_A","gene_A","gene_A","gene_A","gene_A","gene_B","gene_B","gene_B","gene_B","gene_B","gene_B","gene_B","gene_B","gene_C","gene_C","gene_C","gene_C","gene_C","gene_C","gene_D","gene_D","gene_D","gene_D","gene_D","gene_E","gene_E","gene_E","gene_E","m","m","m","m","n","n","n","n","o","o","o","p","p","p","q","q","q","q","z","z","z","z"],["(Intercept)","gene_B","gene_C","m","n","q","z","(Intercept)","gene_A","gene_D","m","n","o","q","z","(Intercept)","gene_A","m","n","q","z","(Intercept)","gene_B","n","o","z","(Intercept)","p","q","z","(Intercept)","gene_A","gene_C","z","(Intercept)","gene_B","gene_C","z","(Intercept)","gene_D","z","(Intercept)","gene_E","z","(Intercept)","gene_A","gene_E","z","(Intercept)","gene_B","gene_C","o"],[-8.28401439322998e-18,0,0.4135513710395688,0.5306207190377525,-0.03091067531253094,0,0,3.506621184778251e-17,0.1218885766321827,0.4753588867164832,0,0.3086433136852326,0,0,0.281775607241209,3.498435748481413e-17,0.5837958098348274,0.1042909764901017,-0.2536410095535165,0,0.1091717818103531,-3.450827116904886e-17,0.4775396392076133,0,0.4784039914051421,0,4.942931559241604e-19,0.6140961304363682,0,0,5.693053167969843e-17,0.8231826807634448,0.02417355133319081,0,-3.813571226227193e-17,0.6198409748866419,-0.5617441392053747,0,3.391264537675205e-17,0.7001656457592178,0.190669434504221,-2.939538376881576e-18,0.6216172062222809,0,-1.465672458644184e-17,-0.201784488941205,0.138239099706669,0,-3.809294551970619e-17,0.5409117647957128,0,0.251246429117724],[0.8000892821744974,0.8000892821744974,0.8000892821744974,0.8000892821744974,0.8000892821744974,0.8000892821744974,0.8000892821744974,0.7710298794469694,0.7710298794469694,0.7710298794469694,0.7710298794469694,0.7710298794469694,0.7710298794469694,0.7710298794469694,0.7710298794469694,0.6919308651844777,0.6919308651844777,0.6919308651844777,0.6919308651844777,0.6919308651844777,0.6919308651844777,0.7750156968168157,0.7750156968168157,0.7750156968168157,0.7750156968168157,0.7750156968168157,0.377114057416921,0.377114057416921,0.377114057416921,0.377114057416921,0.7105568502158073,0.7105568502158073,0.7105568502158073,0.7105568502158073,0.7325893918014676,0.7325893918014676,0.7325893918014676,0.7325893918014676,0.6962711141779687,0.6962711141779687,0.6962711141779687,0.3864079510715937,0.3864079510715937,0.3864079510715937,0.02991430876457942,0.02991430876457942,0.02991430876457942,0.02991430876457942,0.5449391886454845,0.5449391886454845,0.5449391886454845,0.5449391886454845],[0.2003020143557657,0.2003020143557657,0.2003020143557657,0.2003020143557657,0.2003020143557657,0.2003020143557657,0.2003020143557657,0.2246446714721469,0.2246446714721469,0.2246446714721469,0.2246446714721469,0.2246446714721469,0.2246446714721469,0.2246446714721469,0.2246446714721469,0.3008889164002629,0.3008889164002629,0.3008889164002629,0.3008889164002629,0.3008889164002629,0.3008889164002629,0.2262399823356082,0.2262399823356082,0.2262399823356082,0.2262399823356082,0.2262399823356082,0.6138943907707336,0.6138943907707336,0.6138943907707336,0.6138943907707336,0.2894710449543803,0.2894710449543803,0.2894710449543803,0.2894710449543803,0.2990956691649611,0.2990956691649611,0.2990956691649611,0.2990956691649611,0.3251150487772565,0.3251150487772565,0.3251150487772565,0.6139165559103894,0.6139165559103894,0.6139165559103894,0.9540630016287373,0.9540630016287373,0.9540630016287373,0.9540630016287373,0.4485332386900081,0.4485332386900081,0.4485332386900081,0.4485332386900081],["(Intercept)","gene","gene","protein","protein","protein","phenotype","(Intercept)","gene","gene","protein","protein","protein","protein","phenotype","(Intercept)","gene","protein","protein","protein","phenotype","(Intercept)","gene","protein","protein","phenotype","(Intercept)","protein","protein","phenotype","(Intercept)","gene","gene","phenotype","(Intercept)","gene","gene","phenotype","(Intercept)","gene","phenotype","(Intercept)","gene","phenotype","(Intercept)","gene","gene","phenotype","(Intercept)","gene","gene","protein"],["gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","gene","protein","protein","protein","protein","protein","protein","protein","protein","protein","protein","protein","protein","protein","protein","protein","protein","protein","protein","phenotype","phenotype","phenotype","phenotype"]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>target<\/th>\n      <th>predictor<\/th>\n      <th>value<\/th>\n      <th>r_squared<\/th>\n      <th>mse<\/th>\n      <th>predictor_layer<\/th>\n      <th>target_layer<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"columnDefs":[{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"targets":4,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"targets":5,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[3,4,5]},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"target","targets":1},{"name":"predictor","targets":2},{"name":"value","targets":3},{"name":"r_squared","targets":4},{"name":"mse","targets":5},{"name":"predictor_layer","targets":6},{"name":"target_layer","targets":7}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render","options.columnDefs.2.render"],"jsHooks":[]}</script>
 </div>
 </div>
+</div>
+<div id="method-comparison" class="section level1">
+<h1>Method comparison</h1>
+<p>How well do the methods recover a known network, and how long do they
+take? The benchmark script <a
+href="benchmark/run_benchmark.R">benchmark/run_benchmark.R</a> simulates
+multi-omics data with a known network and runs every method on it. The
+results below are loaded from <a
+href="benchmark/benchmark_results.csv">benchmark/benchmark_results.csv</a>,
+since the benchmark takes about an hour.</p>
+<p><strong>Setup</strong> (10 replicates per scenario):</p>
+<ul>
+<li>150 samples, 20 genes, 20 proteins and 2 phenotypes. Genes depend on
+0-2 other genes, proteins on 1-2 genes and each phenotype on 2 genes or
+proteins.</li>
+<li>The prior contains 80% of the true gene-gene and gene-protein
+relations plus the same number of false relations. The phenotypes have
+no prior (<code>infer_missing_prior = TRUE</code>).</li>
+<li>Three scenarios:
+<ul>
+<li><strong>linear</strong>: all relations are linear, complete
+data</li>
+<li><strong>nonlinear</strong>: relations are quadratic, sine, absolute
+value or step functions, complete data</li>
+<li><strong>missing</strong>: linear relations, 10% of the gene and
+protein values missing at random</li>
+</ul></li>
+</ul>
+<p><strong>Evaluation</strong> on all pairs of features: a pair gets the
+largest absolute effect size of its two directions (random forest:
+importance; never tested pairs get 0). From this ranking we compute the
+area under the precision-recall curve (<strong>AUPR</strong>) and the
+ROC curve (<strong>AUROC</strong>). The AUPR of a random ranking equals
+the fraction of true pairs (about 6%, dashed line). Recall can not reach
+100%, because 20% of the true relations are missing from the prior.
+Runtimes are measured on one core and include the imputation.</p>
+<pre class="r"><code>benchmark &lt;- fread(&quot;benchmark/benchmark_results.csv&quot;)
+benchmark[, scenario := factor(scenario, levels = c(&quot;linear&quot;, &quot;nonlinear&quot;, &quot;missing&quot;))]
+benchmark[, method := factor(method, levels = c(&quot;SGL&quot;, &quot;SGL (stability)&quot;, &quot;RF&quot;, &quot;kNN + SGL&quot;, &quot;kNN + RF&quot;,
+                                                &quot;ngMice + GALasso&quot;, &quot;ngMice + SALasso&quot;))]
+
+ggplot(benchmark, aes(x = method, y = aupr, fill = method)) +
+  geom_boxplot(show.legend = FALSE) +
+  geom_hline(aes(yintercept = mean(prevalence)), linetype = &quot;dashed&quot;, colour = &quot;grey40&quot;) +
+  facet_grid(. ~ scenario, scales = &quot;free_x&quot;, space = &quot;free_x&quot;) +
+  labs(x = NULL, y = &quot;AUPR&quot;) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-39-1.png" alt="" width="672" /></p>
+<pre class="r"><code>ggplot(benchmark, aes(x = method, y = runtime_s, fill = method)) +
+  geom_boxplot(show.legend = FALSE) +
+  scale_y_log10() +
+  facet_grid(. ~ scenario, scales = &quot;free_x&quot;, space = &quot;free_x&quot;) +
+  labs(x = NULL, y = &quot;runtime [s] (log scale)&quot;) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))</code></pre>
+<p><img src="index_files/figure-html/unnamed-chunk-39-2.png" alt="" width="672" /></p>
+<p>Mean over the replicates (precision and recall of the edges each
+method reports; for the random forest every tested pair with positive
+importance counts as reported):</p>
+<pre class="r"><code>summary_table &lt;- benchmark[, .(AUPR = mean(aupr), AUROC = mean(auroc), precision = mean(precision, na.rm = TRUE),
+                               recall = mean(recall), edges = mean(n_selected), runtime_s = median(runtime_s)),
+                           by = .(scenario, method)][order(scenario, -AUPR)]
+DT::datatable(summary_table, class = &#39;cell-border stripe&#39;, options = list(pageLength = 15)) %&gt;%
+  formatRound(c(&#39;AUPR&#39;, &#39;AUROC&#39;, &#39;precision&#39;, &#39;recall&#39;, &#39;edges&#39;, &#39;runtime_s&#39;), 2)</code></pre>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-d0a95ed48f0e6838cb46" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-d0a95ed48f0e6838cb46">{"x":{"filter":"none","vertical":false,"data":[["1","2","3","4","5","6","7","8","9","10","11","12"],["linear","linear","linear","nonlinear","nonlinear","nonlinear","missing","missing","missing","missing","missing","missing"],["SGL","SGL (stability)","RF","RF","SGL (stability)","SGL","ngMice + GALasso","ngMice + SALasso","kNN + SGL","kNN + RF","SGL","RF"],[0.8624423483843483,0.8612446689227979,0.8249516613601706,0.8045384964232722,0.4197038185971403,0.3803709644763527,0.8577971853432785,0.8560679101099907,0.8528402105701494,0.8145842558316296,0.171795127412148,0.1380986168186804],[0.9160334158235479,0.9143939692620956,0.8991019258044826,0.8884664425796881,0.7394302003314727,0.6949136649298616,0.9171933921405753,0.9164674446544752,0.9127087092177311,0.8976469770907146,0.5259998508457906,0.4945764867419166],[0.3741651947862181,0.3242923784948404,0.1655826496309174,0.1587040409891755,0.3991084678371141,0.4728178318037969,0.5237469204844001,0.4404306346652175,0.3835627402902489,0.1655826496309174,0.3512263581828799,0.05130904183535763],[0.8481462918965317,0.8481462918965317,0.8481462918965317,0.8385609862891362,0.5210595984465647,0.4176923168425607,0.8444990770424203,0.8464221539654971,0.8424567207464341,0.8481462918965317,0.06574006700285677,0.07500220593604832],[122.6,140.7,274.1,295.1,74.2,50.5,86.8,103.9,118.8,274.1,15.2,78],[2.19444489479065,18.9078356027603,3.47133004665375,3.7668000459671,15.86588740348815,1.954732060432435,218.3645380735395,70.88853204250336,2.20119893550873,3.632548093795775,1.16706895828247,2.018074989318845]],"container":"<table class=\"cell-border stripe\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>scenario<\/th>\n      <th>method<\/th>\n      <th>AUPR<\/th>\n      <th>AUROC<\/th>\n      <th>precision<\/th>\n      <th>recall<\/th>\n      <th>edges<\/th>\n      <th>runtime_s<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":15,"columnDefs":[{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 2, 3, \",\", \".\", null);\n  }"},{"targets":4,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 2, 3, \",\", \".\", null);\n  }"},{"targets":5,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 2, 3, \",\", \".\", null);\n  }"},{"targets":6,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 2, 3, \",\", \".\", null);\n  }"},{"targets":7,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 2, 3, \",\", \".\", null);\n  }"},{"targets":8,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 2, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[3,4,5,6,7,8]},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"scenario","targets":1},{"name":"method","targets":2},{"name":"AUPR","targets":3},{"name":"AUROC","targets":4},{"name":"precision","targets":5},{"name":"recall","targets":6},{"name":"edges","targets":7},{"name":"runtime_s","targets":8}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[10,15,25,50,100]}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render","options.columnDefs.2.render","options.columnDefs.3.render","options.columnDefs.4.render","options.columnDefs.5.render"],"jsHooks":[]}</script>
+<p><strong>Results</strong></p>
+<ul>
+<li><strong>Linear relations:</strong> the sparse group lasso ranks the
+true relations best (AUPR 0.86) and is fast (about 2 s for 42 models).
+The random forest comes close (0.83) but is below SGL in every
+replicate. Stability selection does not improve the ranking here; it
+takes about 9 times longer and reports more edges, so the precision of
+the reported edges is lower.</li>
+<li><strong>Nonlinear relations:</strong> the random forest is clearly
+better (AUPR 0.81 vs. 0.38 for SGL and 0.42 with stability selection),
+in every replicate. Linear models miss non-monotone relations such as
+quadratic or sine effects.</li>
+<li><strong>Missing values:</strong> without imputation, SGL and RF fail
+(AUPR close to random), because each model drops every feature with a
+missing value, and with 10% missing values almost every feature has at
+least one. With imputation, all methods reach almost the same AUPR as on
+complete data (0.85-0.86). The differences between kNN + SGL, ngMice +
+GALasso and ngMice + SALasso are smaller than the variation between
+replicates. GALasso reports the most precise set of edges (precision
+0.52 vs. 0.38 for kNN + SGL), but takes about 100 times longer (220 s
+vs. 2 s).</li>
+<li><strong>Random forest edges:</strong> the random forest reports an
+importance for every tested pair; with a cut-off of 0 its precision is
+only about 0.16. Filter the importances
+(e.g. <code>value &gt; 0.05</code>) or use the ranking.</li>
+<li>No method finds more than about 85% of the true relations, because
+20% of the gene and protein relations are missing from the prior.
+Relations of the phenotypes, which have no prior, are found through
+<code>infer_missing_prior</code>.</li>
+</ul>
+<p><strong>Recommendations</strong></p>
+<ul>
+<li>Start with the default sparse group lasso.</li>
+<li>If nonlinear relations are expected, or the SGL models explain
+little (low r squared), also run <code>method = "rf"</code> and
+compare.</li>
+<li>With missing values, impute first: <code>knn_imputation()</code> +
+SGL is a fast default; ngMice + GALasso gives the most precise edge set
+if its runtime is acceptable.</li>
+</ul>
 </div>
 <div id="troubleshooting" class="section level1">
 <h1>Troubleshooting</h1>

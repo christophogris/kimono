@@ -483,6 +483,68 @@ to_igraph(salasso_network, directed = FALSE) %>% plot_kimono(title='SALasso Netw
 DT::datatable(salasso_network, class = 'cell-border stripe') %>% formatRound(c('value', 'r_squared', 'mse'), 3)
 ```
 
+# Method comparison
+
+How well do the methods recover a known network, and how long do they take? The benchmark script [benchmark/run_benchmark.R](benchmark/run_benchmark.R) simulates multi-omics data with a known network and runs every method on it. The results below are loaded from [benchmark/benchmark_results.csv](benchmark/benchmark_results.csv), since the benchmark takes about an hour.
+
+**Setup** (10 replicates per scenario):
+
+* 150 samples, 20 genes, 20 proteins and 2 phenotypes. Genes depend on 0-2 other genes, proteins on 1-2 genes and each phenotype on 2 genes or proteins.
+* The prior contains 80% of the true gene-gene and gene-protein relations plus the same number of false relations. The phenotypes have no prior (`infer_missing_prior = TRUE`).
+* Three scenarios:
+    * **linear**: all relations are linear, complete data
+    * **nonlinear**: relations are quadratic, sine, absolute value or step functions, complete data
+    * **missing**: linear relations, 10% of the gene and protein values missing at random
+
+**Evaluation** on all pairs of features: a pair gets the largest absolute effect size of its two directions (random forest: importance; never tested pairs get 0). From this ranking we compute the area under the precision-recall curve (**AUPR**) and the ROC curve (**AUROC**). The AUPR of a random ranking equals the fraction of true pairs (about 6%, dashed line). Recall can not reach 100%, because 20% of the true relations are missing from the prior. Runtimes are measured on one core and include the imputation.
+
+```{r, warning = FALSE, message = FALSE}
+benchmark <- fread("benchmark/benchmark_results.csv")
+benchmark[, scenario := factor(scenario, levels = c("linear", "nonlinear", "missing"))]
+benchmark[, method := factor(method, levels = c("SGL", "SGL (stability)", "RF", "kNN + SGL", "kNN + RF",
+                                                "ngMice + GALasso", "ngMice + SALasso"))]
+
+ggplot(benchmark, aes(x = method, y = aupr, fill = method)) +
+  geom_boxplot(show.legend = FALSE) +
+  geom_hline(aes(yintercept = mean(prevalence)), linetype = "dashed", colour = "grey40") +
+  facet_grid(. ~ scenario, scales = "free_x", space = "free_x") +
+  labs(x = NULL, y = "AUPR") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+ggplot(benchmark, aes(x = method, y = runtime_s, fill = method)) +
+  geom_boxplot(show.legend = FALSE) +
+  scale_y_log10() +
+  facet_grid(. ~ scenario, scales = "free_x", space = "free_x") +
+  labs(x = NULL, y = "runtime [s] (log scale)") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+Mean over the replicates (precision and recall of the edges each method reports; for the random forest every tested pair with positive importance counts as reported):
+
+```{r, warning = FALSE}
+summary_table <- benchmark[, .(AUPR = mean(aupr), AUROC = mean(auroc), precision = mean(precision, na.rm = TRUE),
+                               recall = mean(recall), edges = mean(n_selected), runtime_s = median(runtime_s)),
+                           by = .(scenario, method)][order(scenario, -AUPR)]
+DT::datatable(summary_table, class = 'cell-border stripe', options = list(pageLength = 15)) %>%
+  formatRound(c('AUPR', 'AUROC', 'precision', 'recall', 'edges', 'runtime_s'), 2)
+```
+
+**Results**
+
+* **Linear relations:** the sparse group lasso ranks the true relations best (AUPR 0.86) and is fast (about 2 s for 42 models). The random forest comes close (0.83) but is below SGL in every replicate. Stability selection does not improve the ranking here; it takes about 9 times longer and reports more edges, so the precision of the reported edges is lower.
+* **Nonlinear relations:** the random forest is clearly better (AUPR 0.81 vs. 0.38 for SGL and 0.42 with stability selection), in every replicate. Linear models miss non-monotone relations such as quadratic or sine effects.
+* **Missing values:** without imputation, SGL and RF fail (AUPR close to random), because each model drops every feature with a missing value, and with 10% missing values almost every feature has at least one. With imputation, all methods reach almost the same AUPR as on complete data (0.85-0.86). The differences between kNN + SGL, ngMice + GALasso and ngMice + SALasso are smaller than the variation between replicates. GALasso reports the most precise set of edges (precision 0.52 vs. 0.38 for kNN + SGL), but takes about 100 times longer (220 s vs. 2 s).
+* **Random forest edges:** the random forest reports an importance for every tested pair; with a cut-off of 0 its precision is only about 0.16. Filter the importances (e.g. `value > 0.05`) or use the ranking.
+* No method finds more than about 85% of the true relations, because 20% of the gene and protein relations are missing from the prior. Relations of the phenotypes, which have no prior, are found through `infer_missing_prior`.
+
+**Recommendations**
+
+* Start with the default sparse group lasso.
+* If nonlinear relations are expected, or the SGL models explain little (low r squared), also run `method = "rf"` and compare.
+* With missing values, impute first: `knn_imputation()` + SGL is a fast default; ngMice + GALasso gives the most precise edge set if its runtime is acceptable.
+
 # Troubleshooting
 ***
 ## Installation
