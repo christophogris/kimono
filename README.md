@@ -2,7 +2,7 @@
 
 Knowledge guided multi-level network inference.
 
-The tutorial can be found at [https://cellmapslab.github.io/kimono/](https://cellmapslab.github.io/kimono/).
+The tutorial can be found at [https://christophogris.github.io/kimono/](https://christophogris.github.io/kimono/).
 
 ## About
 KiMONo is a network inference tool for multi-omics datasets.

@@ -13,7 +13,7 @@ Description: Infers a multi-level network from large heterogeneous paired omics
     with kNN imputation or with network guided multiple imputation combined
     with grouped or stacked adaptive lasso.
 License: GPL-3
-URL: https://github.com/cellmapslab/kimono, https://cellmapslab.github.io/kimono/
+URL: https://github.com/cellmapslab/kimono, https://christophogris.github.io/kimono/
 BugReports: https://github.com/cellmapslab/kimono/issues
 Encoding: UTF-8
 Depends:
